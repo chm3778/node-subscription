@@ -1,0 +1,857 @@
+{
+ "tested_at_utc": "2026-12-28T15:09:54Z",
+ "candidate_count": 216,
+ "ok_count": 38,
+ "ok": [
+  {
+   "tid": "T0069",
+   "region": "HK",
+   "type": "vmess",
+   "server": "157.254.25.15",
+   "port": 11371,
+   "orig_name": "🇭🇰 香港 | HKG 2",
+   "delays": [
+    49,
+    49,
+    46
+   ],
+   "median": 49,
+   "success": 3
+  },
+  {
+   "tid": "T0070",
+   "region": "HK",
+   "type": "vmess",
+   "server": "157.254.25.17",
+   "port": 1270,
+   "orig_name": "🇭🇰 香港 | HKG 4",
+   "delays": [
+    56,
+    49,
+    45
+   ],
+   "median": 49,
+   "success": 3
+  },
+  {
+   "tid": "T0214",
+   "region": "JP",
+   "type": "vmess",
+   "server": "172.111.146.64",
+   "port": 80,
+   "orig_name": "🇯🇵JP-172.111.146.64-3377",
+   "delays": [
+    649,
+    644,
+    656
+   ],
+   "median": 649,
+   "success": 3
+  },
+  {
+   "tid": "T0031",
+   "region": "SG",
+   "type": "vless",
+   "server": "196.196.148.85",
+   "port": 443,
+   "orig_name": "🇸🇬SG新加坡丨yoyapai.com (3)",
+   "delays": [
+    658,
+    651,
+    651
+   ],
+   "median": 651,
+   "success": 3
+  },
+  {
+   "tid": "T0052",
+   "region": "JP",
+   "type": "vmess",
+   "server": "82.47.148.33",
+   "port": 11371,
+   "orig_name": "🇯🇵JP_55|698KB/s|A004-260618 [9a7dc324640d]",
+   "delays": [
+    660,
+    662,
+    661
+   ],
+   "median": 661,
+   "success": 3
+  },
+  {
+   "tid": "T0053",
+   "region": "JP",
+   "type": "vmess",
+   "server": "161.33.20.255",
+   "port": 8880,
+   "orig_name": "🇯🇵JP_18|685KB/s|A004-260618 [9b979370a274]",
+   "delays": [
+    663,
+    673,
+    663
+   ],
+   "median": 663,
+   "success": 3
+  },
+  {
+   "tid": "T0049",
+   "region": "JP",
+   "type": "vmess",
+   "server": "82.47.148.6",
+   "port": 11371,
+   "orig_name": "🇯🇵JP_60|667KB/s|A004-260618 [876a29701107]",
+   "delays": [
+    664,
+    671,
+    657
+   ],
+   "median": 664,
+   "success": 3
+  },
+  {
+   "tid": "T0041",
+   "region": "JP",
+   "type": "vmess",
+   "server": "161.33.20.255",
+   "port": 8880,
+   "orig_name": "🇯🇵JP_39|700KB/s|A004-260618 [5e9c9cca9812]",
+   "delays": [
+    671,
+    665,
+    662
+   ],
+   "median": 665,
+   "success": 3
+  },
+  {
+   "tid": "T0055",
+   "region": "JP",
+   "type": "vmess",
+   "server": "168.138.43.75",
+   "port": 80,
+   "orig_name": "🇯🇵JP_82|677KB/s|A004-260618 [d82f85d321f7]",
+   "delays": [
+    669,
+    670,
+    872
+   ],
+   "median": 670,
+   "success": 3
+  },
+  {
+   "tid": "T0083",
+   "region": "HK",
+   "type": "vless",
+   "server": "202.85.53.7",
+   "port": 48826,
+   "orig_name": "🇭🇰 香港 | HKG #1",
+   "delays": [
+    673,
+    667,
+    672
+   ],
+   "median": 672,
+   "success": 3
+  },
+  {
+   "tid": "T0051",
+   "region": "JP",
+   "type": "vmess",
+   "server": "82.47.148.35",
+   "port": 1270,
+   "orig_name": "🇯🇵JP_62|684KB/s|A004-260618 [95aa42d66d7b]",
+   "delays": [
+    671,
+    673,
+    673
+   ],
+   "median": 673,
+   "success": 3
+  },
+  {
+   "tid": "T0037",
+   "region": "JP",
+   "type": "vmess",
+   "server": "82.47.148.15",
+   "port": 11371,
+   "orig_name": "🇯🇵JP_64|755KB/s|A004-260618 [3aba00d81d76]",
+   "delays": [
+    694,
+    694,
+    700
+   ],
+   "median": 694,
+   "success": 3
+  },
+  {
+   "tid": "T0048",
+   "region": "JP",
+   "type": "vmess",
+   "server": "82.47.148.24",
+   "port": 11371,
+   "orig_name": "🇯🇵JP_44|701KB/s|C001-260618 [872bf3992b0c]",
+   "delays": [
+    692,
+    698,
+    697
+   ],
+   "median": 697,
+   "success": 3
+  },
+  {
+   "tid": "T0042",
+   "region": "JP",
+   "type": "vmess",
+   "server": "82.47.148.8",
+   "port": 1270,
+   "orig_name": "🇯🇵JP_61|672KB/s|A004-260618 [68830f0a160f]",
+   "delays": [
+    708,
+    699,
+    697
+   ],
+   "median": 699,
+   "success": 3
+  },
+  {
+   "tid": "T0044",
+   "region": "JP",
+   "type": "vmess",
+   "server": "163.8.44.17",
+   "port": 1270,
+   "orig_name": "🇯🇵JP_59|692KB/s|P002-260618 [6d155312b3ea]",
+   "delays": [
+    700,
+    697,
+    727
+   ],
+   "median": 700,
+   "success": 3
+  },
+  {
+   "tid": "T0054",
+   "region": "JP",
+   "type": "vmess",
+   "server": "82.47.148.26",
+   "port": 1270,
+   "orig_name": "🇯🇵JP_63|710KB/s|A004-260618 [d27efd7f9212]",
+   "delays": [
+    697,
+    703,
+    736
+   ],
+   "median": 703,
+   "success": 3
+  },
+  {
+   "tid": "T0039",
+   "region": "JP",
+   "type": "vmess",
+   "server": "163.8.44.8",
+   "port": 1270,
+   "orig_name": "🇯🇵JP_27|693KB/s|A001-260618 [4a4bc39bc62e]",
+   "delays": [
+    698,
+    713,
+    706
+   ],
+   "median": 706,
+   "success": 3
+  },
+  {
+   "tid": "T0040",
+   "region": "JP",
+   "type": "vmess",
+   "server": "82.47.148.17",
+   "port": 1270,
+   "orig_name": "🇯🇵JP_65|628KB/s|A004-260618 [5885ddb18355]",
+   "delays": [
+    700,
+    712,
+    711
+   ],
+   "median": 711,
+   "success": 3
+  },
+  {
+   "tid": "T0035",
+   "region": "JP",
+   "type": "vmess",
+   "server": "136.176.200.6",
+   "port": 11371,
+   "orig_name": "🇯🇵JP_36|649KB/s|A004-260618 [1f764f58ae8a]",
+   "delays": [
+    731,
+    715,
+    719
+   ],
+   "median": 719,
+   "success": 3
+  },
+  {
+   "tid": "T0045",
+   "region": "JP",
+   "type": "vmess",
+   "server": "136.176.200.8",
+   "port": 1270,
+   "orig_name": "🇯🇵JP_48|641KB/s|A004-260618 [7164ca6b751c]",
+   "delays": [
+    727,
+    720,
+    719
+   ],
+   "median": 720,
+   "success": 3
+  },
+  {
+   "tid": "T0046",
+   "region": "JP",
+   "type": "vmess",
+   "server": "136.176.200.8",
+   "port": 1270,
+   "orig_name": "🇯🇵JP_42|635KB/s|C001-260618 [722306446387]",
+   "delays": [
+    718,
+    724,
+    722
+   ],
+   "median": 722,
+   "success": 3
+  },
+  {
+   "tid": "T0038",
+   "region": "JP",
+   "type": "vmess",
+   "server": "136.176.200.6",
+   "port": 11371,
+   "orig_name": "🇯🇵JP_34|649KB/s|A004-260618 [427b6e140577]",
+   "delays": [
+    721,
+    724,
+    735
+   ],
+   "median": 724,
+   "success": 3
+  },
+  {
+   "tid": "T0056",
+   "region": "JP",
+   "type": "vmess",
+   "server": "136.176.200.17",
+   "port": 1270,
+   "orig_name": "🇯🇵JP_75|649KB/s|A004-260618 [da7540025668]",
+   "delays": [
+    723,
+    724,
+    726
+   ],
+   "median": 724,
+   "success": 3
+  },
+  {
+   "tid": "T0047",
+   "region": "JP",
+   "type": "vmess",
+   "server": "136.176.200.15",
+   "port": 11371,
+   "orig_name": "🇯🇵JP_33|638KB/s|A004-260618 [78bb12bb470f]",
+   "delays": [
+    730,
+    724,
+    722
+   ],
+   "median": 724,
+   "success": 3
+  },
+  {
+   "tid": "T0043",
+   "region": "JP",
+   "type": "vmess",
+   "server": "136.176.200.15",
+   "port": 11371,
+   "orig_name": "🇯🇵JP_37|636KB/s|A004-260618 [68abc71848dd]",
+   "delays": [
+    726,
+    727,
+    740
+   ],
+   "median": 727,
+   "success": 3
+  },
+  {
+   "tid": "T0033",
+   "region": "JP",
+   "type": "vmess",
+   "server": "136.176.200.17",
+   "port": 1270,
+   "orig_name": "🇯🇵JP_79|642KB/s|A004-260618 [15ea083ee749]",
+   "delays": [
+    728,
+    729,
+    736
+   ],
+   "median": 729,
+   "success": 3
+  },
+  {
+   "tid": "T0094",
+   "region": "HK",
+   "type": "vless",
+   "server": "202.85.53.7",
+   "port": 48826,
+   "orig_name": "🇭🇰 香港 | HKG #1",
+   "delays": [
+    879,
+    876,
+    877
+   ],
+   "median": 877,
+   "success": 3
+  },
+  {
+   "tid": "T0067",
+   "region": "JP",
+   "type": "vmess",
+   "server": "87.229.48.15",
+   "port": 11371,
+   "orig_name": "JP日本(mibei77.com 米贝节点分享) (6)",
+   "delays": [
+    888,
+    907,
+    897
+   ],
+   "median": 897,
+   "success": 3
+  },
+  {
+   "tid": "T0066",
+   "region": "JP",
+   "type": "vless",
+   "server": "87.229.48.16",
+   "port": 52014,
+   "orig_name": "JP日本(mibei77.com 米贝节点分享) (5)",
+   "delays": [
+    902,
+    906,
+    897
+   ],
+   "median": 902,
+   "success": 3
+  },
+  {
+   "tid": "T0081",
+   "region": "SG",
+   "type": "vless",
+   "server": "213.35.126.38",
+   "port": 443,
+   "orig_name": "🇸🇬[www.v2nodes.com] vless-SG-1... #6",
+   "delays": [
+    922,
+    925,
+    929
+   ],
+   "median": 925,
+   "success": 3
+  },
+  {
+   "tid": "T0079",
+   "region": "SG",
+   "type": "vless",
+   "server": "217.142.185.237",
+   "port": 2053,
+   "orig_name": "🇸🇬[www.v2nodes.com] vless-SG-1... #4",
+   "delays": [
+    936,
+    931,
+    925
+   ],
+   "median": 931,
+   "success": 3
+  },
+  {
+   "tid": "T0098",
+   "region": "HK",
+   "type": "vmess",
+   "server": "156.245.232.239",
+   "port": 35043,
+   "orig_name": "🇭🇰HK-156.245.232.239-3367",
+   "delays": [
+    1043,
+    1418,
+    1296
+   ],
+   "median": 1296,
+   "success": 3
+  },
+  {
+   "tid": "T0034",
+   "region": "KR",
+   "type": "vmess",
+   "server": "132.145.80.230",
+   "port": 80,
+   "orig_name": "🇰🇷KR_12|541KB/s|M003-260806 [1ab2434080f9]",
+   "delays": [
+    1742,
+    1764,
+    737
+   ],
+   "median": 1742,
+   "success": 3
+  },
+  {
+   "tid": "T0074",
+   "region": "KR",
+   "type": "vless",
+   "server": "152.69.226.63",
+   "port": 25555,
+   "orig_name": "🇰🇷[www.v2nodes.com] vless-KR-1...",
+   "delays": [
+    1813,
+    7872,
+    2822
+   ],
+   "median": 2822,
+   "success": 3
+  },
+  {
+   "tid": "T0082",
+   "region": "HK",
+   "type": "vmess",
+   "server": "gdp-permalink-miscellaneous-canal.trycloudflare.com",
+   "port": 443,
+   "orig_name": "🇭🇰HK_1|2.1MB/s",
+   "delays": [
+    1283,
+    1210
+   ],
+   "median": 1246,
+   "success": 2
+  },
+  {
+   "tid": "T0084",
+   "region": "HK",
+   "type": "vless",
+   "server": "8.217.1.203",
+   "port": 8443,
+   "orig_name": "🇭🇰 香港 | HKG 3",
+   "delays": [
+    832,
+    2701
+   ],
+   "median": 1766,
+   "success": 2
+  },
+  {
+   "tid": "T0050",
+   "region": "JP",
+   "type": "trojan",
+   "server": "193.123.160.109",
+   "port": 8443,
+   "orig_name": "🇯🇵JP_74|696KB/s|M003-260806 [8ac1dc0f9623]",
+   "delays": [
+    1691,
+    7119
+   ],
+   "median": 4405,
+   "success": 2
+  },
+  {
+   "tid": "T0036",
+   "region": "JP",
+   "type": "trojan",
+   "server": "193.123.160.109",
+   "port": 8443,
+   "orig_name": "🇯🇵JP_92|651KB/s|M003-260806 [27e2facae3f2]",
+   "delays": [
+    5096,
+    7121
+   ],
+   "median": 6108,
+   "success": 2
+  }
+ ],
+ "warp": {
+  "method": "udp-probe",
+  "alive_count": 762,
+  "detailed": [
+   {
+    "ip": "162.159.192.4",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   },
+   {
+    "ip": "162.159.192.7",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   },
+   {
+    "ip": "162.159.192.1",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   },
+   {
+    "ip": "162.159.192.2",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   },
+   {
+    "ip": "162.159.192.6",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   },
+   {
+    "ip": "162.159.192.3",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   },
+   {
+    "ip": "162.159.192.8",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   },
+   {
+    "ip": "162.159.192.5",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   },
+   {
+    "ip": "162.159.192.10",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   },
+   {
+    "ip": "162.159.192.9",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   },
+   {
+    "ip": "162.159.192.14",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   },
+   {
+    "ip": "162.159.192.20",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   },
+   {
+    "ip": "162.159.192.21",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   },
+   {
+    "ip": "162.159.192.16",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   },
+   {
+    "ip": "162.159.192.15",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   },
+   {
+    "ip": "162.159.192.18",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   },
+   {
+    "ip": "162.159.192.19",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   },
+   {
+    "ip": "162.159.192.17",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   },
+   {
+    "ip": "162.159.192.12",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   },
+   {
+    "ip": "162.159.192.11",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   }
+  ],
+  "picks": [
+   {
+    "ip": "162.159.192.1",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   },
+   {
+    "ip": "162.159.193.1",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   },
+   {
+    "ip": "162.159.195.1",
+    "samples": [
+     "silent",
+     "silent",
+     "silent",
+     "silent"
+    ],
+    "avg": null,
+    "mdev": null,
+    "loss": 0
+   }
+  ]
+ }
+}
