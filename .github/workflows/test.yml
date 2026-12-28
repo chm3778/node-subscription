@@ -1,0 +1,552 @@
+name: node-test
+on:
+  push:
+    paths:
+      - '.github/workflows/test.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install deps and mihomo
+        run: |
+          pip install -q pyyaml
+          URL=$(curl -s https://api.github.com/repos/MetaCubeX/mihomo/releases/latest | grep -o 'https://[^"]*mihomo-linux-amd64-v[0-9.]*\.gz' | head -1)
+          echo "mihomo: $URL"
+          curl -sL "$URL" -o mihomo.gz && gzip -d mihomo.gz && chmod +x mihomo && ./mihomo -v
+      - name: Fetch and parse Asia nodes
+        run: |
+          cat > parse.py <<'PYEOF'
+          #!/usr/bin/env python3
+          import os, re, json, base64, hashlib, urllib.parse, glob
+          import yaml
+
+          BASE=os.getcwd()
+
+          REGIONS=[
+           ("JP", ["🇯🇵","japan","tokyo","osaka","日本","东京","大阪","nagoya","fukuoka"]),
+           ("KR", ["🇰🇷","korea","seoul","韩国","首尔","韓國"]),
+           ("HK", ["🇭🇰","hong kong","hongkong","香港"]),
+           ("SG", ["🇸🇬","singapore","新加坡","狮城"]),
+          ]
+          # word-boundary codes checked separately
+          CODE_RE={c: re.compile(r'(?<![A-Za-z])'+c+r'(?![A-Za-z])', re.I) for c,_ in REGIONS}
+
+          def region_of(name):
+              low=name.lower()
+              for code,kws in REGIONS:
+                  if any(k in low for k in kws):
+                      return code
+              for code,_ in REGIONS:
+                  if CODE_RE[code].search(name):
+                      return code
+              return None
+
+          def b64d(s):
+              s=s.strip().replace('-','+').replace('_','/')
+              s+= '='*(-len(s)%4)
+              return base64.b64decode(s)
+
+          def maybe_b64_text(txt):
+              t=txt.strip()
+              if '://' in t:
+                  return t
+              try:
+                  dec=b64d(t).decode('utf-8','ignore')
+                  if '://' in dec:
+                      return dec
+              except Exception:
+                  pass
+              return t
+
+          def parse_link(link):
+              link=link.strip()
+              if not link or '://' not in link:
+                  return None
+              scheme=link.split('://',1)[0].lower()
+              try:
+                  if scheme=='vmess':
+                      j=json.loads(b64d(link[8:]).decode('utf-8','ignore'))
+                      name=j.get('ps') or 'vmess'
+                      p={'name':name,'type':'vmess','server':str(j.get('add')),'port':int(j.get('port')),'uuid':str(j.get('id')),
+                         'alterId':int(j.get('aid') or 0),'cipher':j.get('scy') or 'auto','udp':True}
+                      net=(j.get('net') or 'tcp').lower()
+                      if net=='ws':
+                          p['network']='ws'
+                          p['ws-opts']={'path':j.get('path') or '/','headers':{'Host':j.get('host')}} if j.get('host') else {'path':j.get('path') or '/'}
+                      elif net=='grpc':
+                          p['network']='grpc'; p['grpc-opts']={'grpc-service-name':j.get('path') or ''}
+                      elif net in ('h2','http'):
+                          p['network']='h2'; p['h2-opts']={'path':j.get('path') or '/','host':[j.get('host')] if j.get('host') else []}
+                      if (j.get('tls') or '').lower() in ('tls','true','1'):
+                          p['tls']=True
+                          if j.get('sni'): p['servername']=j['sni']
+                          elif j.get('host'): p['servername']=j['host']
+                      if j.get('alpn'): p['alpn']=[a.strip() for a in str(j['alpn']).split(',') if a.strip()]
+                      if j.get('fp'): p['client-fingerprint']=j['fp']
+                      return p
+                  # generic url parse
+                  u=urllib.parse.urlparse(link)
+                  name=urllib.parse.unquote(u.fragment or scheme)
+                  host=u.hostname; port=u.port
+                  if not host or not port: return None
+                  q={k:v[0] for k,v in urllib.parse.parse_qs(u.query).items()}
+                  user=urllib.parse.unquote(u.username or '')
+                  pwd=urllib.parse.unquote(u.password or '')
+                  if scheme=='vless':
+                      p={'name':name,'type':'vless','server':host,'port':port,'uuid':user,'udp':True}
+                      net=(q.get('type') or 'tcp').lower()
+                      if net=='ws':
+                          p['network']='ws'; p['ws-opts']={'path':q.get('path','/')}
+                          if q.get('host'): p['ws-opts']['headers']={'Host':q['host']}
+                      elif net=='grpc':
+                          p['network']='grpc'; p['grpc-opts']={'grpc-service-name':q.get('serviceName','')}
+                      elif net in ('xhttp','splithttp'):
+                          p['network']='xhttp'; p['xhttp-opts']={'path':q.get('path','/')}
+                          if q.get('host'): p['xhttp-opts']['host']=q['host']
+                          if q.get('mode'): p['xhttp-opts']['mode']=q['mode']
+                      elif net=='h2':
+                          p['network']='h2'; p['h2-opts']={'path':q.get('path','/'),'host':[q['host']] if q.get('host') else []}
+                      sec=(q.get('security') or '').lower()
+                      if sec in ('tls','reality'):
+                          p['tls']=True
+                          if q.get('sni'): p['servername']=q['sni']
+                          if q.get('fp'): p['client-fingerprint']=q['fp']
+                          if q.get('alpn'): p['alpn']=[a for a in q['alpn'].split(',') if a]
+                      if sec=='reality':
+                          p['reality-opts']={'public-key':q.get('pbk',''),'short-id':q.get('sid','')}
+                      if q.get('flow'): p['flow']=q['flow']
+                      if q.get('encryption') and q['encryption']!='none': p['encryption']=q['encryption']
+                      return p
+                  if scheme=='trojan':
+                      p={'name':name,'type':'trojan','server':host,'port':port,'password':user,'udp':True}
+                      if q.get('sni') or q.get('peer'): p['sni']=q.get('sni') or q.get('peer')
+                      if q.get('allowInsecure') in ('1','true') or q.get('insecure') in ('1','true'): p['skip-cert-verify']=True
+                      if q.get('alpn'): p['alpn']=[a for a in q['alpn'].split(',') if a]
+                      if q.get('fp'): p['client-fingerprint']=q['fp']
+                      net=(q.get('type') or 'tcp').lower()
+                      if net=='ws':
+                          p['network']='ws'; p['ws-opts']={'path':q.get('path','/')}
+                          if q.get('host'): p['ws-opts']['headers']={'Host':q['host']}
+                      elif net=='grpc':
+                          p['network']='grpc'; p['grpc-opts']={'grpc-service-name':q.get('serviceName','')}
+                      return p
+                  if scheme=='ss':
+                      # forms: ss://b64(method:pass)@host:port#name ; ss://b64(method:pass@host:port)#name ; ss://method:pass@host:port
+                      rest=link[5:]
+                      frag=''
+                      if '#' in rest:
+                          rest,frag=rest.split('#',1); name=urllib.parse.unquote(frag)
+                      query=''
+                      if '?' in rest:
+                          rest,query=rest.split('?',1)
+                      if '@' in rest:
+                          cred,addr=rest.rsplit('@',1)
+                          try:
+                              cred_dec=b64d(urllib.parse.unquote(cred)).decode()
+                          except Exception:
+                              cred_dec=urllib.parse.unquote(cred)
+                          if ':' not in cred_dec: return None
+                          method,password=cred_dec.split(':',1)
+                          if ':' not in addr: return None
+                          h,pt=addr.rsplit(':',1); h=h.strip('[]')
+                          p={'name':name,'type':'ss','server':h,'port':int(pt),'cipher':method,'password':password,'udp':True}
+                      else:
+                          dec=b64d(rest).decode()
+                          # method:pass@host:port
+                          m=re.match(r'(.+?):(.+)@(.+):(\d+)$',dec)
+                          if not m: return None
+                          p={'name':name,'type':'ss','server':m.group(3).strip('[]'),'port':int(m.group(4)),'cipher':m.group(1),'password':m.group(2),'udp':True}
+                      if query:
+                          qq={k:v[0] for k,v in urllib.parse.parse_qs(query).items()}
+                          if 'plugin' in qq:
+                              plug=qq['plugin']
+                              # obfs-local;obfs=http;obfs-host=...
+                              parts=plug.split(';')
+                              if 'obfs' in parts[0]:
+                                  opts={}
+                                  for part in parts[1:]:
+                                      if '=' in part:
+                                          k,v=part.split('=',1); opts[k.replace('obfs-','')]=v
+                                  p['plugin']='obfs'; p['plugin-opts']=opts
+                              elif 'v2ray' in parts[0]:
+                                  opts={'mode':'websocket'}
+                                  for part in parts[1:]:
+                                      if '=' in part:
+                                          k,v=part.split('=',1); opts[k]=v
+                                  p['plugin']='v2ray-plugin'; p['plugin-opts']=opts
+                      return p
+                  if scheme in ('hysteria2','hy2'):
+                      p={'name':name,'type':'hysteria2','server':host,'port':port,'password':user,'udp':True}
+                      if q.get('sni'): p['sni']=q['sni']
+                      if q.get('insecure') in ('1','true'): p['skip-cert-verify']=True
+                      if q.get('obfs'): p['obfs']=q['obfs']
+                      if q.get('obfs-password'): p['obfs-password']=q['obfs-password']
+                      if q.get('alpn'): p['alpn']=[a for a in q['alpn'].split(',') if a]
+                      return p
+                  if scheme=='hysteria':
+                      p={'name':name,'type':'hysteria','server':host,'port':port,'udp':True}
+                      if q.get('auth') or user: p['auth-str']=q.get('auth') or user
+                      if q.get('peer') or q.get('sni'): p['sni']=q.get('peer') or q.get('sni')
+                      if q.get('insecure') in ('1','true'): p['skip-cert-verify']=True
+                      if q.get('alpn'): p['alpn']=[a for a in q['alpn'].split(',') if a]
+                      p['up']='50 Mbps'; p['down']='100 Mbps'
+                      return p
+                  if scheme=='tuic':
+                      p={'name':name,'type':'tuic','server':host,'port':port,'uuid':user,'password':pwd,'udp':True}
+                      if q.get('sni'): p['sni']=q['sni']
+                      if q.get('alpn'): p['alpn']=[a for a in q['alpn'].split(',') if a]
+                      if q.get('congestion_control'): p['congestion-controller']=q['congestion_control']
+                      if q.get('udp_relay_mode'): p['udp-relay-mode']=q['udp_relay_mode']
+                      if q.get('allow_insecure') in ('1','true') or q.get('insecure') in ('1','true'): p['skip-cert-verify']=True
+                      return p
+              except Exception as e:
+                  return None
+              return None
+
+          SUPPORTED={'ss','vmess','vless','trojan','hysteria','hysteria2','tuic','socks5','http','snell','ssh'}
+
+          def clean_clash(p):
+              if not isinstance(p,dict): return None
+              t=str(p.get('type','')).lower()
+              if t not in SUPPORTED: return None
+              if not p.get('server') or not p.get('port'): return None
+              try: p=dict(p); p['port']=int(p['port'])
+              except Exception: return None
+              p['name']=str(p.get('name') or t)
+              p['server']=str(p['server'])
+              # drop dialer-proxy etc that may reference groups
+              for k in list(p.keys()):
+                  if k in ('dialer-proxy',): del p[k]
+              return p
+
+          SOURCES={
+           'ermaozi_clash':'https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/clash.yml',
+           'ermaozi_v2ray':'https://raw.githubusercontent.com/ermaozi/get_subscribe/main/subscribe/v2ray.txt',
+           'pawdroid_sub':'https://raw.githubusercontent.com/Pawdroid/Free-servers/main/sub',
+           'mahdibland':'https://raw.githubusercontent.com/mahdibland/V2RayAggregator/master/sub/sub_merge.txt',
+           'chengaopan':'https://raw.githubusercontent.com/chengaopan/AutoMergePublicNodes/master/list.yml',
+           'peasoft':'https://raw.githubusercontent.com/peasoft/NoMoreWalls/master/list.txt',
+           'ripaojiedian':'https://raw.githubusercontent.com/ripaojiedian/freenode/main/sub',
+           'freefq':'https://raw.githubusercontent.com/freefq/free/master/v2',
+          }
+          import urllib.request
+          os.makedirs(os.path.join(BASE,'src'),exist_ok=True)
+          for _name,_url in SOURCES.items():
+              try:
+                  _data=urllib.request.urlopen(_url,timeout=30).read()
+                  open(os.path.join(BASE,'src',_name+'.txt'),'wb').write(_data)
+                  print('fetched',_name,len(_data))
+              except Exception as _e:
+                  print('fetch fail',_name,_e)
+          all_nodes=[]  # (proxy, source)
+          stats={}
+          for path in sorted(glob.glob(os.path.join(BASE,'src','*.txt'))):
+              src=os.path.basename(path)[:-4]
+              raw=open(path,'rb').read().decode('utf-8','ignore')
+              nodes=[]
+              # try clash yaml
+              if 'proxies:' in raw:
+                  try:
+                      y=yaml.safe_load(raw)
+                      for p in (y.get('proxies') or []):
+                          c=clean_clash(p)
+                          if c: nodes.append(c)
+                  except Exception as e:
+                      print(src,'yaml parse fail',e)
+              if not nodes:
+                  txt=maybe_b64_text(raw)
+                  for line in txt.splitlines():
+                      line=line.strip()
+                      if '://' in line:
+                          # line may contain link only
+                          m=re.search(r'(vmess|vless|trojan|ss|hysteria2|hy2|hysteria|tuic)://\S+',line)
+                          if m:
+                              p=parse_link(m.group(0))
+                              if p and p.get('server') and p.get('port'):
+                                  try: p['port']=int(p['port'])
+                                  except: continue
+                                  nodes.append(p)
+              stats[src]=len(nodes)
+              for n in nodes:
+                  all_nodes.append((n,src))
+              print(src,'parsed',len(nodes))
+
+          print('total parsed',len(all_nodes))
+
+          asia=[]
+          for p,src in all_nodes:
+              r=region_of(p['name'])
+              if r:
+                  q=dict(p); q['_region']=r; q['_source']=src; q['_orig_name']=p['name']
+                  asia.append(q)
+          print('asia by name',len(asia))
+          from collections import Counter
+          print(Counter(x['_region'] for x in asia))
+          print(Counter(x['type'] for x in asia))
+          print(Counter(x['_source'] for x in asia))
+
+          # dedupe
+          seen={}
+          for p in asia:
+              cred=str(p.get('uuid') or p.get('password') or p.get('auth-str') or '')
+              key=(p['type'],p['server'].lower(),p['port'],hashlib.sha1(cred.encode()).hexdigest()[:12],
+                   str(p.get('network','')),str(p.get('servername') or p.get('sni') or ''))
+              if key not in seen:
+                  seen[key]=p
+          dedup=list(seen.values())
+          print('dedup asia',len(dedup))
+          print(Counter(x['_region'] for x in dedup))
+          print(Counter(x['type'] for x in dedup))
+
+          # assign test names
+          for i,p in enumerate(dedup):
+              p['_tid']=f"T{i:04d}"
+              p['name']=p['_tid']
+
+          with open(os.path.join(BASE,'candidates.json'),'w') as f:
+              json.dump({'stats':stats,'total_parsed':len(all_nodes),'asia':len(asia),'dedup':len(dedup),'nodes':dedup},f,ensure_ascii=False,indent=1)
+          os.chmod(os.path.join(BASE,'candidates.json'),0o600)
+          print('wrote candidates.json')
+          PYEOF
+          python3 parse.py
+      - name: Delay test and WARP scan
+        run: |
+          mkdir -p test
+          cat > run_test.py <<'PYEOF'
+          #!/usr/bin/env python3
+          """Run on GitHub Actions: mihomo delay-test Asia free nodes + WARP entry ping scan.
+          No secrets here. Results -> test/results.json"""
+          import json, os, re, statistics, subprocess, sys, time
+          import urllib.request, urllib.parse, concurrent.futures
+          import yaml
+
+          BASE = os.getcwd()
+          CTRL = "127.0.0.1:19090"
+          URL = "https://cp.cloudflare.com/generate_204"
+
+          def strip(p):
+              return {k: v for k, v in p.items() if not k.startswith('_')}
+
+          def make_config(proxies, path):
+              cfg = {'mixed-port': 17890, 'allow-lan': False, 'mode': 'rule',
+                     'log-level': 'warning', 'ipv6': True, 'external-controller': CTRL,
+                     'dns': {'enable': False},
+                     'proxies': [strip(p) for p in proxies],
+                     'proxy-groups': [{'name': 'TEST', 'type': 'select',
+                                       'proxies': [p['name'] for p in proxies] + ['DIRECT']}],
+                     'rules': ['MATCH,TEST']}
+              with open(path, 'w') as f:
+                  yaml.safe_dump(cfg, f, allow_unicode=True, sort_keys=False)
+
+          def delay(name, timeout_ms=8000):
+              q = urllib.parse.urlencode({'timeout': timeout_ms, 'url': URL})
+              u = f"http://{CTRL}/proxies/{urllib.parse.quote(name, safe='')}/delay?{q}"
+              try:
+                  with urllib.request.urlopen(u, timeout=timeout_ms/1000 + 5) as r:
+                      return json.loads(r.read().decode()).get('delay')
+              except Exception:
+                  return None
+
+          def test_nodes(nodes):
+              cfgpath = os.path.join(BASE, 'test-config.yaml')
+              make_config(nodes, cfgpath)
+              r = subprocess.run(['./mihomo', '-t', '-f', cfgpath, '-d', BASE],
+                                 capture_output=True, text=True)
+              if r.returncode != 0:
+                  print('config invalid, bisecting bad proxies')
+                  bad = []
+                  for p in nodes:
+                      make_config([p], cfgpath)
+                      rr = subprocess.run(['./mihomo', '-t', '-f', cfgpath, '-d', BASE],
+                                          capture_output=True, text=True)
+                      if rr.returncode != 0:
+                          bad.append(p['name'])
+                  print('bad', len(bad))
+                  nodes = [p for p in nodes if p['name'] not in set(bad)]
+                  make_config(nodes, cfgpath)
+              proc = subprocess.Popen(['./mihomo', '-f', cfgpath, '-d', BASE],
+                                      stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+              try:
+                  for _ in range(60):
+                      time.sleep(0.5)
+                      try:
+                          with urllib.request.urlopen(f'http://{CTRL}/version', timeout=2) as resp:
+                              print('mihomo', resp.read().decode().strip()); break
+                      except Exception:
+                          pass
+                  print('DIRECT delay', delay('DIRECT'))
+                  results = {}
+                  with concurrent.futures.ThreadPoolExecutor(max_workers=80) as ex:
+                      futs = {ex.submit(delay, p['name']): p['name'] for p in nodes}
+                      for fut in concurrent.futures.as_completed(futs):
+                          results[futs[fut]] = fut.result()
+                  ok = {k: v for k, v in results.items() if isinstance(v, int) and v > 0}
+                  print(f'round1 OK {len(ok)}/{len(nodes)}')
+                  # round 2+3: retest survivors twice for stability
+                  extra = {k: [v] for k, v in ok.items()}
+                  for rnd in (2, 3):
+                      with concurrent.futures.ThreadPoolExecutor(max_workers=40) as ex:
+                          futs = {ex.submit(delay, k): k for k in ok}
+                          for fut in concurrent.futures.as_completed(futs):
+                              d = fut.result()
+                              if isinstance(d, int) and d > 0:
+                                  extra[futs[fut]].append(d)
+                      print(f'round{rnd} done')
+                  byname = {p['name']: p for p in nodes}
+                  out = []
+                  for k, ds in extra.items():
+                      p = byname[k]
+                      out.append({'tid': k, 'region': p['_region'], 'type': p['type'],
+                                  'server': p['server'], 'port': p['port'],
+                                  'orig_name': p.get('_orig_name', ''),
+                                  'delays': ds, 'median': int(statistics.median(ds)),
+                                  'success': len(ds)})
+                  out.sort(key=lambda x: (-x['success'], x['median']))
+                  return out
+              finally:
+                  proc.terminate()
+                  try: proc.wait(timeout=5)
+                  except Exception: proc.kill()
+
+          def ping_once(ip):
+              try:
+                  r = subprocess.run(['ping', '-c', '1', '-W', '1', '-n', ip],
+                                     capture_output=True, text=True, timeout=3)
+                  m = re.search(r'time[=<]([\d.]+) ms', r.stdout)
+                  return float(m.group(1)) if m else None
+              except Exception:
+                  return None
+
+          def ping4(ip):
+              try:
+                  r = subprocess.run(['ping', '-c', '4', '-W', '1', '-i', '0.2', '-n', ip],
+                                     capture_output=True, text=True, timeout=10)
+                  times = [float(x) for x in re.findall(r'time[=<]([\d.]+) ms', r.stdout)]
+                  if not times:
+                      return None
+                  return {'ip': ip, 'samples': times, 'avg': round(statistics.mean(times), 2),
+                          'mdev': round(statistics.pstdev(times), 2) if len(times) > 1 else 0,
+                          'loss': 4 - len(times)}
+              except Exception:
+                  return None
+
+          def udp_probe(ip, port=2408):
+              """Send junk UDP; ICMP port-unreachable (ConnectionRefused) => dead.
+              Timeout/silence => likely listening (WireGuard drops unauthenticated)."""
+              import socket
+              sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+              sock.settimeout(1.2)
+              try:
+                  sock.connect((ip, port))
+                  sock.send(b'\x01\x00\x00\x00' + b'\x00' * 144)
+                  try:
+                      data = sock.recv(2048)
+                      return ('response', len(data))
+                  except ConnectionRefusedError:
+                      return ('dead', 0)
+                  except socket.timeout:
+                      return ('silent', 0)
+              except Exception as e:
+                  return ('error', str(e)[:60])
+              finally:
+                  sock.close()
+
+          def warp_scan():
+              # sanity: does ICMP work at all in this runner?
+              print('ping 1.1.1.1', ping_once('1.1.1.1'), 'ping 162.159.192.1', ping_once('162.159.192.1'))
+              ips = [f'162.159.{seg}.{i}' for seg in (192, 193, 195) for i in range(1, 255)]
+              alive = {}
+              with concurrent.futures.ThreadPoolExecutor(max_workers=120) as ex:
+                  futs = {ex.submit(ping_once, ip): ip for ip in ips}
+                  for fut in concurrent.futures.as_completed(futs):
+                      d = fut.result()
+                      if d is not None:
+                          alive[futs[fut]] = d
+              print(f'warp ping alive {len(alive)}/{len(ips)}')
+              if alive:
+                  cand = []
+                  for seg in (192, 193, 195):
+                      cand += sorted((ip for ip in alive if ip.startswith(f'162.159.{seg}.')),
+                                     key=lambda ip: alive[ip])[:15]
+                  detailed = []
+                  with concurrent.futures.ThreadPoolExecutor(max_workers=45) as ex:
+                      for res in ex.map(ping4, cand):
+                          if res:
+                              detailed.append(res)
+                  detailed.sort(key=lambda x: (x['loss'], x['avg'] + x['mdev'] * 2))
+                  picks = []
+                  for seg in (192, 193, 195):
+                      seg_best = [d for d in detailed if d['ip'].startswith(f'162.159.{seg}.')]
+                      if seg_best:
+                          picks.append(seg_best[0])
+                  picks.sort(key=lambda x: x['avg'])
+                  return {'method': 'icmp', 'alive_count': len(alive),
+                          'detailed': detailed[:20], 'picks': picks}
+              # ICMP blocked/filtered: UDP probe sweep, 4 rounds on silent candidates
+              print('ICMP gave 0, falling back to UDP probe')
+              silent = []
+              with concurrent.futures.ThreadPoolExecutor(max_workers=120) as ex:
+                  futs = {ex.submit(udp_probe, ip): ip for ip in ips}
+                  for fut in concurrent.futures.as_completed(futs):
+                      status, _ = fut.result()
+                      if status in ('silent', 'response'):
+                          silent.append(futs[fut])
+              print(f'udp silent/response {len(silent)}/{len(ips)}')
+              # 4x re-probe a sample per segment, keep consistently silent ones
+              detailed = []
+              for seg in (192, 193, 195):
+                  seg_ips = [ip for ip in silent if ip.startswith(f'162.159.{seg}.')][:20]
+                  for ip in seg_ips:
+                      rounds = [udp_probe(ip)[0] for _ in range(4)]
+                      detailed.append({'ip': ip, 'samples': rounds,
+                                       'avg': None, 'mdev': None,
+                                       'loss': rounds.count('dead')})
+              good = [d for d in detailed if d['loss'] == 0]
+              picks = []
+              for seg in (192, 193, 195):
+                  seg_good = [d for d in good if d['ip'].startswith(f'162.159.{seg}.')]
+                  # prefer low host number (.1 etc are canonical endpoints)
+                  seg_good.sort(key=lambda d: int(d['ip'].split('.')[-1]))
+                  if seg_good:
+                      picks.append(seg_good[0])
+              if len(picks) < 3:
+                  for seg in (192, 193, 195):
+                      ip = f'162.159.{seg}.1'
+                      if ip not in [p['ip'] for p in picks]:
+                          picks.append({'ip': ip, 'samples': ['fallback'], 'avg': None,
+                                        'mdev': None, 'loss': 0})
+              return {'method': 'udp-probe', 'alive_count': len(silent),
+                      'detailed': detailed[:20], 'picks': picks[:3]}
+
+          def main():
+              data = json.load(open(os.path.join(BASE, 'candidates.json')))
+              nodes = data['nodes']
+              print('candidates', len(nodes))
+              ok = test_nodes(nodes)
+              warp = warp_scan()
+              results = {'tested_at_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+                         'candidate_count': len(nodes), 'ok_count': len(ok),
+                         'ok': ok, 'warp': warp}
+              with open(os.path.join(BASE, 'test', 'results.json'), 'w') as f:
+                  json.dump(results, f, ensure_ascii=False, indent=1)
+              print('OK nodes', len(ok))
+              for o in ok[:50]:
+                  print(o['tid'], o['region'], o['type'], o['median'], o['delays'])
+              print('WARP picks', warp['picks'])
+
+          if __name__ == '__main__':
+              main()
+          PYEOF
+          python3 run_test.py
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add test/results.json
+          git commit -m "test results $(date -u +%FT%TZ)" || echo "no changes"
+          git push
