@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/test.yml'
+      - 'test/candidates.json'
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,6 +21,7 @@ jobs:
           curl -sL "$URL" -o mihomo.gz && gzip -d mihomo.gz && chmod +x mihomo && ./mihomo -v
       - name: Fetch and parse Asia nodes
         run: |
+          if [ -f test/candidates.json ]; then cp test/candidates.json candidates.json; echo "using uploaded candidates"; exit 0; fi
           cat > parse.py <<'PYEOF'
           #!/usr/bin/env python3
           import os, re, json, base64, hashlib, urllib.parse, glob
